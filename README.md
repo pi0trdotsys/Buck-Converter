@@ -1,75 +1,107 @@
-# Buck-converter 🚧⚡
+# Buck Converter
 
-Projekt przetwornicy typu **Buck** (obniżającej napięcie) oparty na sterowniku IR2104 i tranzystorach mocy IGP20N65F5. Całość przygotowana w symulatorze **LTspice**, z możliwością implementacji w rzeczywistym układzie z mikrokontrolerem (np. ESP8266 do sterowania PWM).
+**Step-down (buck) converter design project · Projekt przetwornicy obniżającej napięcie**
 
-## ⚙️ Cechy projektu
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
-- Napięcie wejściowe: 24–100 V DC
-- Napięcie wyjściowe: regulowane (zależnie od PWM)
-- Topologia: półmostek H z przetwornicą typu Buck
-- Sterowanie: sygnał PWM (np. z ESP8266)
+[![License](https://img.shields.io/github/license/pi0trdotsys/Buck-Converter)](LICENSE)
 
-## 🔌 Zastosowanie
+A **buck** (step-down) converter design built around the IR2104 driver and IGP20N65F5 power transistors. The whole design is prepared in the **LTspice** simulator and can be implemented as a real circuit with a microcontroller (e.g. an ESP8266 generating the PWM signal).
 
-Ten projekt może być użyty jako:
+## Schematics and results
 
-- regulator napięcia do zasilania urządzeń elektronicznych,
-- baza do nauki projektowania przetwornic impulsowych,
-- część większego systemu zasilania (np. z mikrokontrolerem IoT),
-- zakres napięcia, w którym przetwornica działa stabilnie
+### LTspice schematic
+![LTspice schematic](LTSpice_layout.png)
 
-## ⚡ Co zostanie zmierzone i przeanalizowane?
+### Eagle schematic
+![Eagle schematic](SCH_layout.png)
 
-Jak zachowują się bramki tranzystorów?
-Które elementy się nagrzewają?
-Gdzie pojawiają się dudnienia?
+### PCB layout
+![PCB layout](PCB_layout.png)
 
-## 📏 Pomiary
+### Simulation results
+V(vout) and I(L1) waveforms for PWM duty cycle D = 0.3 – 0.7:
+![Output voltage and inductor current](Vout_I%28L%29.png)
 
-Pomiary wykonywane są oscyloskopem. Przy częstotliwościach **200 kHz i 300 kHz** pojawiają się
-interesujące zjawiska przełączeniowe, które zostaną szczegółowo przeanalizowane.
+## Features
 
-## Dead time ⏱️
+- Input voltage: 24–100 V DC
+- Output voltage: adjustable (depends on PWM)
+- Topology: H half-bridge with a buck converter
+- Control: PWM signal (e.g. from an ESP8266)
 
-W mostku z dwoma tranzystorami (high-side + low-side) nigdy nie mogą być włączone jednocześnie — spowodowałoby to zwarcie zasilania (shoot-through).
+## Tech stack
 
-Dead time to krótka przerwa między wyłączeniem jednego a włączeniem drugiego tranzystora, gdy oba są wyłączone jednocześnie. W IR2104 wynosi ~520 ns i jest generowany sprzętowo.
+- **LTspice** simulation files (`.asc`, with `.sub` models for IGP20N65F5, IR2104, STTH8R06D)
+- **Eagle** schematic and board (`buck_converter.sch`, `buck_converter.brd`, libraries `ir2112.lbr`, `pinhead-2.lbr`)
+- **ESP8266** PWM sketch in `PWM_ESP8266/PWM_ESP8266.ino`
+- **MATLAB** scripts (`Fcoplanar*.m`)
+- **LaTeX** project report in `report/` (compiled: `report/raport_buck.pdf`, in Polish)
 
-## Przebiegi do zbadania 📊
+## Getting started
 
-1. **HO** 🔵 — bramka Q1 (high-side). Przechodzi między 0 V a ~15 V (bootstrap). Pozwala sprawdzić czy IR2104 poprawnie steruje tranzystorem.
+1. Open `Generic_Buck_Converter_v2.asc` (or `buck_converter_improved.asc`) in LTspice; keep the `.sub` model files next to it.
+2. Open `buck_converter.sch` / `buck_converter.brd` in Eagle to inspect the schematic and PCB.
+3. Upload `PWM_ESP8266/PWM_ESP8266.ino` to an ESP8266. The sketch drives GPIO5 (D1) and GPIO4 (D2) as complementary outputs at 50 kHz (20 µs period, 3 µs high time, 1 µs dead time) and uses GPIO0 as ENABLE.
+4. The full report is in [`report/raport_buck.pdf`](report/raport_buck.pdf) (Polish).
 
-2. **LO** 🟢 — bramka Q2 (low-side), komplementarny do HO z widocznym dead time. Jeśli amplituda jest mniejsza niż HO, problem z zasilaniem części low-side drivera.
+## Applications
 
-3. **V_SW** 🟠 — węzeł między drenem Q1 a źródłem Q2, czyli wyjście mocy przed cewką. Najważniejszy przebieg — prostokąt 0 V / V_in z ringiem na zboczach. Ujawnia pasożyty PCB, decyduje o EMI, pokazuje stan obu tranzystorów jednocześnie.
+This project can be used as:
 
-4. **I_L** 🟣 — prąd przez cewkę, mierzony przez rezystor bocznikowy (shunt) szeregowo z L1. Kształt trójkątny: rośnie gdy Q1 ON, opada gdy Q2 ON. Wartość średnia odpowiada V_out = V_in × D.
+- a voltage regulator for powering electronic devices,
+- a base for learning how to design switching converters,
+- part of a larger power system (e.g. with an IoT microcontroller),
+- the voltage range in which the converter operates stably
 
-## EMI (Electromagnetic Interference) 📡
+## What will be measured and analysed?
 
-EMI to zakłócenia elektromagnetyczne — niecelowo emitowana energia, która interferuje z innymi urządzeniami lub samym układem. W przetwornicy głównym źródłem są strome zbocza V_SW, które powodują emisję w paśmie 20–100 MHz. Przy wyższych częstotliwościach przełączania (200–300 kHz) zakłócenia obejmują szersze widmo.
+How do the transistor gates behave?
+Which components heat up?
+Where do ringing/beating effects appear?
 
-## 🔌 Schemat LTSpice
-![Schemat LTSpice](LTSpice_layout.png)
+## Measurements
 
-## 🖥️ Schemat Eagle
-![Schemat Eagle](SCH_layout.png)
+Measurements are taken with an oscilloscope. At **200 kHz and 300 kHz** interesting switching phenomena appear, which will be analysed in detail.
 
-## 🗺️ Layout PCB
-![Layout PCB](PCB_layout.png)
+## Dead time
 
-## 📊 Wyniki symulacji
-Przebiegi V(vout) oraz I(L1) dla wypełnienia PWM D = 0.3 – 0.7:
-![Vout i prąd cewki](Vout_I(L).png)
+In a bridge with two transistors (high-side + low-side) both must never be on at the same time, because that would short the supply (shoot-through).
 
-## 📋 Ocena z projektu
+Dead time is a short gap between turning one transistor off and turning the other on, during which both are off. In the IR2104 it is ~520 ns and is generated in hardware.
 
-Projekt składa się z dwóch części, do których przygotowujemy osobne raporty:
-- **a)** Symulacja anteny (MATLAB)
-- **b)** Płytka PCB i pomiary
+## Waveforms to investigate
 
-## 📝 Kolokwium
+1. **HO** (blue) — gate of Q1 (high-side). Swings between 0 V and ~15 V (bootstrap). Lets you check whether the IR2104 drives the transistor correctly.
 
-- Odbywa się na **drugich zajęciach od końca**
-- Dwie części (odpowiadające częściom projektu)
-- Ocena na podstawie **sumy punktów** z obu kolokwiów — każde z osobna nie musi być zaliczone
+2. **LO** (green) — gate of Q2 (low-side), complementary to HO with visible dead time. If its amplitude is lower than HO, there is a problem with the supply of the low-side part of the driver.
+
+3. **V_SW** (orange) — the node between the drain of Q1 and the source of Q2, i.e. the power output before the inductor. The most important waveform: a 0 V / V_in square wave with ringing on the edges. It reveals PCB parasitics, determines EMI, and shows the state of both transistors at once.
+
+4. **I_L** (purple) — inductor current, measured through a shunt resistor in series with L1. Triangular shape: rises while Q1 is ON and falls while Q2 is ON. The average value corresponds to V_out = V_in × D.
+
+## EMI (Electromagnetic Interference)
+
+EMI is electromagnetic interference: unintentionally emitted energy that interferes with other devices or with the circuit itself. In a converter the main source is the steep edges of V_SW, which cause emission in the 20–100 MHz band. At higher switching frequencies (200–300 kHz) the interference covers a wider spectrum.
+
+## Course notes
+
+### Project grading
+
+The project consists of two parts, each with a separate report:
+- **a)** Antenna simulation (MATLAB)
+- **b)** PCB and measurements
+
+### Midterm test
+
+- Held in the **second-to-last class**
+- Two parts (matching the project parts)
+- Graded on the **sum of points** from both tests; each does not have to be passed separately
+
+## Project status
+
+Stable / low activity.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
