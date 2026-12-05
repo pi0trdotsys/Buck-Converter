@@ -72,13 +72,13 @@ Dead time is a short gap between turning one transistor off and turning the othe
 
 ## Waveforms to investigate
 
-1. **HO** (blue) — gate of Q1 (high-side). Swings between 0 V and ~15 V (bootstrap). Lets you check whether the IR2104 drives the transistor correctly.
+1. **HO** (blue) - gate of Q1 (high-side). Swings between 0 V and ~15 V (bootstrap). Lets you check whether the IR2104 drives the transistor correctly.
 
-2. **LO** (green) — gate of Q2 (low-side), complementary to HO with visible dead time. If its amplitude is lower than HO, there is a problem with the supply of the low-side part of the driver.
+2. **LO** (green) - gate of Q2 (low-side), complementary to HO with visible dead time. If its amplitude is lower than HO, there is a problem with the supply of the low-side part of the driver.
 
-3. **V_SW** (orange) — the node between the drain of Q1 and the source of Q2, i.e. the power output before the inductor. The most important waveform: a 0 V / V_in square wave with ringing on the edges. It reveals PCB parasitics, determines EMI, and shows the state of both transistors at once.
+3. **V_SW** (orange) - the node between the drain of Q1 and the source of Q2, i.e. the power output before the inductor. The most important waveform: a 0 V / V_in square wave with ringing on the edges. It reveals PCB parasitics, determines EMI, and shows the state of both transistors at once.
 
-4. **I_L** (purple) — inductor current, measured through a shunt resistor in series with L1. Triangular shape: rises while Q1 is ON and falls while Q2 is ON. The average value corresponds to V_out = V_in × D.
+4. **I_L** (purple) - inductor current, measured through a shunt resistor in series with L1. Triangular shape: rises while Q1 is ON and falls while Q2 is ON. The average value corresponds to V_out = V_in × D.
 
 ## EMI (Electromagnetic Interference)
 
@@ -104,4 +104,4 @@ Stable / low activity.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
