@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Compile report/raport_buck.tex
-        uses: xu-cheng/latex-action@e2f99d4b3685b0da93f97e1b86ad8fab81105098 # v3
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # v4.1.0
         with:
           working_directory: report
           root_file: raport_buck.tex
