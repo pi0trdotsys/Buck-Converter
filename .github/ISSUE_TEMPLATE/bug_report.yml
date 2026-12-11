@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: input
+    attributes:
+      label: Board / hardware
+      description: Board or hardware revision
+      placeholder: "e.g. STM32F411 Discovery"
+  - type: input
+    attributes:
+      label: Toolchain and version
+      description: IDE, compiler or firmware tooling
+      placeholder: "e.g. STM32CubeIDE 1.16"
+  - type: textarea
+    attributes:
+      label: Logs or screenshots
+      description: Optional. Paste relevant output or drop an image.
