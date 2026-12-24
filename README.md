@@ -6,7 +6,7 @@
 
 [![License](https://img.shields.io/github/license/pi0trdotsys/Buck-Converter)](LICENSE)
 
-A **buck** (step-down) converter design built around the IR2104 driver and IGP20N65F5 power transistors. The whole design is prepared in the **LTspice** simulator and can be implemented as a real circuit with a microcontroller (e.g. an ESP8266 generating the PWM signal).
+A synchronous **buck** (step-down) converter design built around the IR2112 gate driver and two IRF540 power MOSFETs. The project has an **LTspice** simulation, an **Eagle** schematic and board, and a sketch for an ESP8266 that generates the PWM signal.
 
 ## Schematics and results
 
@@ -25,14 +25,17 @@ V(vout) and I(L1) waveforms for PWM duty cycle D = 0.3 – 0.7:
 
 ## Features
 
-- Input voltage: 24–100 V DC
+- Input voltage: 24–100 V DC by design, 100 V in the simulation. The IRF540 transistors are rated for 100 V, so the upper end leaves no margin on the board
 - Output voltage: adjustable (depends on PWM)
 - Topology: H half-bridge with a buck converter
 - Control: PWM signal (e.g. from an ESP8266)
+- Main parts on the board: IR2112 driver, 2× IRF540 MOSFET, 3× 1N4148 diode, NodeMCU V2 module (ESP8266)
 
 ## Tech stack
 
-- **LTspice** simulation files (`.asc`, with `.sub` models for IGP20N65F5, IR2104, STTH8R06D)
+- **LTspice** simulation: schematics `Generic_Buck_Converter_v2.asc` (one transistor and a diode) and `Generic_Buck_Converter_v2 copy.asc` (two transistors, the one in the picture above), both with IRFP4668 transistors and ideal gate signals instead of a driver model
+- Text netlists of the two-transistor version: `buck_converter.cir` and `buck_converter_improved.asc`
+- Models of other parts that none of these files uses: `IGP20N65F5.sub`, `IR2104.sub`, `STTH8R06D.sub`
 - **Eagle** schematic and board (`buck_converter.sch`, `buck_converter.brd`, libraries `ir2112.lbr`, `pinhead-2.lbr`)
 - **ESP8266** PWM sketch in `PWM_ESP8266/PWM_ESP8266.ino`
 - **MATLAB** scripts (`Fcoplanar*.m`)
@@ -40,9 +43,9 @@ V(vout) and I(L1) waveforms for PWM duty cycle D = 0.3 – 0.7:
 
 ## Getting started
 
-1. Open `Generic_Buck_Converter_v2.asc` (or `buck_converter_improved.asc`) in LTspice; keep the `.sub` model files next to it.
+1. Open `Generic_Buck_Converter_v2 copy.asc` (two transistors) or `Generic_Buck_Converter_v2.asc` (transistor and diode) in LTspice. `buck_converter_improved.asc` is a text netlist despite its extension, not a schematic.
 2. Open `buck_converter.sch` / `buck_converter.brd` in Eagle to inspect the schematic and PCB.
-3. Upload `PWM_ESP8266/PWM_ESP8266.ino` to an ESP8266. The sketch drives GPIO5 (D1) and GPIO4 (D2) as complementary outputs at 50 kHz (20 µs period, 3 µs high time, 1 µs dead time) and uses GPIO0 as ENABLE.
+3. Upload `PWM_ESP8266/PWM_ESP8266.ino` to an ESP8266. The sketch drives GPIO5 (D1) and GPIO4 (D2) as complementary outputs at about 50 kHz (20 µs period, GPIO5 high for 3 µs) with dead time on one of the two edges only (see [Dead time](#dead-time)). GPIO0 (ENABLE) is set as an output, but the sketch does not use it yet.
 4. The full report is in [`report/raport_buck.pdf`](report/raport_buck.pdf) (Polish).
 
 ## Applications
@@ -68,17 +71,21 @@ Measurements are taken with an oscilloscope. At **200 kHz and 300 kHz** interest
 
 In a bridge with two transistors (high-side + low-side) both must never be on at the same time, because that would short the supply (shoot-through).
 
-Dead time is a short gap between turning one transistor off and turning the other on, during which both are off. In the IR2104 it is ~520 ns and is generated in hardware.
+Dead time is a short gap between turning one transistor off and turning the other on, during which both are off.
+
+The IR2112 on the board does not add it: its high-side and low-side inputs work independently, so the PWM source has to provide the gap. The sketch in this repository leaves 1 µs after GPIO5 goes low, but switches GPIO4 off and GPIO5 on with no gap. (An IR2104, the driver from the `.sub` model, generates ~520 ns in hardware.)
 
 ## Waveforms to investigate
 
-1. **HO** (blue) - gate of Q1 (high-side). Swings between 0 V and ~15 V (bootstrap). Lets you check whether the IR2104 drives the transistor correctly.
+Q1 is the high-side and Q2 the low-side transistor, as in the report. On the board they are Q3 and Q4.
+
+1. **HO** (blue) - gate of Q1 (high-side). Swings between 0 V and ~15 V relative to V_SW (bootstrap). Lets you check whether the IR2112 drives the transistor correctly.
 
 2. **LO** (green) - gate of Q2 (low-side), complementary to HO with visible dead time. If its amplitude is lower than HO, there is a problem with the supply of the low-side part of the driver.
 
-3. **V_SW** (orange) - the node between the drain of Q1 and the source of Q2, i.e. the power output before the inductor. The most important waveform: a 0 V / V_in square wave with ringing on the edges. It reveals PCB parasitics, determines EMI, and shows the state of both transistors at once.
+3. **V_SW** (orange) - the node between the source of Q1 and the drain of Q2, i.e. the power output before the inductor. The most important waveform: a 0 V / V_in square wave with ringing on the edges. It reveals PCB parasitics, determines EMI, and shows the state of both transistors at once.
 
-4. **I_L** (purple) - inductor current, measured through a shunt resistor in series with L1. Triangular shape: rises while Q1 is ON and falls while Q2 is ON. The average value corresponds to V_out = V_in × D.
+4. **I_L** (purple) - inductor current, measured through a shunt resistor in series with L1 (the board has none, so it has to be added). Triangular shape: rises while Q1 is ON and falls while Q2 is ON. The average value corresponds to V_out = V_in × D.
 
 ## EMI (Electromagnetic Interference)
 
